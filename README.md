@@ -28,7 +28,7 @@ Open http://localhost:8080 (the admin password is printed in the logs), or run o
 ```sh
 docker run --rm -v "$PWD/simple-example":/opt/airflow/dags \
   apache/airflow@sha256:a8d9d19c563c768b2bc605ef26440f28a9164ea886064e99c599b057432ff572 \
-  airflow dags test airflow-test
+  bash -c 'airflow db migrate >/dev/null 2>&1 && airflow dags test airflow-test'
 ```
 
 ## Behavior changes in Airflow 3

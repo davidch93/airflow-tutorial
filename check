@@ -4,10 +4,11 @@
 set -eu
 cd "$(dirname "$0")"
 IMAGE=apache/airflow@sha256:a8d9d19c563c768b2bc605ef26440f28a9164ea886064e99c599b057432ff572
-# The image runs as the airflow user (50000), which must own the cache volume.
-docker run --rm --user root --entrypoint chown -v tutorial-cache:/cache "$IMAGE" -R 50000:0 /cache
+# The image runs as the airflow user (50000), which needs a folder of its own in the cache volume. Nothing else in
+# the volume is touched.
+docker run --rm --user root --entrypoint sh -v tutorial-cache:/cache "$IMAGE" -euc 'mkdir -p /cache/airflow && chown 50000:0 /cache/airflow'
 exec docker run --rm --entrypoint sh -v "$PWD":/work -w /work -v tutorial-cache:/cache \
-  -e PIP_CACHE_DIR=/cache/pip -e PIP_DISABLE_PIP_VERSION_CHECK=1 \
+  -e PIP_CACHE_DIR=/cache/airflow/pip -e PIP_DISABLE_PIP_VERSION_CHECK=1 \
   -e PYTHONPYCACHEPREFIX=/tmp/pycache -e AIRFLOW__CORE__LOAD_EXAMPLES=false \
   "$IMAGE" \
   -euc '
