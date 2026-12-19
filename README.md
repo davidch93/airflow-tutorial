@@ -34,4 +34,4 @@ docker run --rm -v "$PWD/simple-example":/opt/airflow/dags \
 ## Behavior changes in Airflow 3
 - **Catchup is off.** Airflow 3 defaults `catchup` to `False`. The 2017 DAGs relied on the old default (`True`), so with a `start_date` of 2017-12-12 they would backfill every daily run since then. Now only the latest interval runs. Pass `catchup=True` to the `DAG` to get the old behavior.
 - **Imports and arguments.** `BashOperator` comes from `airflow.providers.standard.operators.bash`, `DAG` from `airflow.sdk`, and `schedule_interval` became `schedule`. The schedule itself is unchanged (daily).
-- **Email arguments.** `airflow-test` still sets `email`, `email_on_failure` and `email_on_retry` as before; Airflow 3 warns that they are deprecated in favor of `SmtpNotifier`.
+- **Email arguments.** `airflow-test` no longer sets `email`, `email_on_failure` and `email_on_retry`; Airflow 3 deprecates them in favor of `SmtpNotifier`, and both switches were off, so no mail was ever sent.
